@@ -1,0 +1,5 @@
+# Local inspection prototype; no external service or model is assumed.
+host = "127.0.0.1"
+port = 8765
+max_samples = 4096
+cache_shots = 2

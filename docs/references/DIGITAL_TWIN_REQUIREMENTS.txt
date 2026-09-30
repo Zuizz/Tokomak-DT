@@ -1,0 +1,291 @@
+============================================================
+DIGITAL TWIN DEFINITION
+============================================================
+
+Do not overclaim what "digital twin" means.
+
+For this project, implement the digital twin as:
+
+A software representation of the observable tokamak operational state,
+real experimental signal history, preprocessing state, feature state,
+and ML disruption prediction state.
+
+Architecture:
+
+Experimental Data
+      ↓
+Tokamak State
+      ↓
+Signal Processing
+      ↓
+Feature State
+      ↓
+ML Prediction
+      ↓
+Digital Twin State
+      ↓
+Visualization
+
+The Random Forest is the disruption prediction component.
+
+It is NOT itself a complete physics simulation of the tokamak.
+
+============================================================
+FRONTEND / BACKEND SEPARATION
+============================================================
+
+Do not place ML logic inside frontend components.
+
+Use:
+
+DATA
+ ↓
+PYTHON ML PIPELINE
+ ↓
+INFERENCE SERVICE / API
+ ↓
+FRONTEND
+
+The frontend should consume structured API responses.
+
+For example, a digital-twin state response could conceptually contain:
+
+machine
+shot_id
+timestamp
+signals
+features
+disruption_probability
+prediction
+threshold
+warning_state
+model_version
+ground_truth
+time_to_disruption
+
+But determine the actual schema based on the implementation.
+
+============================================================
+NO FAKE FRONTEND DATA
+============================================================
+
+If the backend is not ready:
+
+Do NOT do this:
+
+const probability = 0.12;
+
+Do NOT do this:
+
+const f1 = 0.78;
+
+Do NOT do this:
+
+const signals = generateFakeSignals();
+
+Do NOT create fake ROC data.
+
+Instead:
+
+probability = null
+
+and display:
+
+"Prediction unavailable"
+
+until the backend produces a real value.
+
+============================================================
+REAL DATA REPLAY
+============================================================
+
+The strongest demonstration of the project should eventually be:
+
+Select C-Mod
+↓
+Select real C-Mod shot
+↓
+Load
+↓
+Play
+↓
+Real signals move across the timeline
+↓
+Feature pipeline processes the current window
+↓
+Random Forest produces probability
+↓
+Digital twin updates
+↓
+Prediction state changes
+↓
+Actual disruption is shown if labels exist
+
+This is more important than creating an impressive 3D graphic.
+
+============================================================
+RESPONSIVE DESIGN
+============================================================
+
+Make the dashboard usable on:
+
+- desktop
+- laptop
+- large monitor
+
+Prioritize desktop because this is a scientific/engineering dashboard.
+
+Do not allow charts to become unreadable.
+
+Use responsive panels and sensible minimum widths.
+
+============================================================
+CHART QUALITY
+============================================================
+
+Charts should look like scientific instrumentation rather than generic
+business dashboards.
+
+Include:
+
+- units where available
+- proper time axis
+- signal names
+- legends
+- grid where useful
+- synchronized cursor
+- zoom
+- tooltips
+- clear labels
+
+Use actual units from the dataset.
+
+Do not invent units.
+
+============================================================
+PROJECT STATE
+============================================================
+
+Maintain PROJECT_STATE.md continuously.
+
+After each major stage record:
+
+- current phase
+- completed work
+- verified data
+- files changed
+- tests run
+- model status
+- frontend status
+- unresolved problems
+- next step
+
+Never write assumptions as facts.
+
+============================================================
+DEVELOPMENT ORDER
+============================================================
+
+Follow this order:
+
+PHASE 1
+Inspect repository
+
+PHASE 2
+Inspect all three archives
+
+PHASE 3
+Create actual data inventory
+
+PHASE 4
+Build real data loaders
+
+PHASE 5
+Build validation and cleaning
+
+PHASE 6
+Understand disruption labels
+
+PHASE 7
+Build causal feature engineering
+
+PHASE 8
+Train Random Forest
+
+PHASE 9
+Validate and select threshold
+
+PHASE 10
+Run final C-Mod evaluation
+
+PHASE 11
+Build inference API
+
+PHASE 12
+Build real-shot replay
+
+PHASE 13
+Build digital twin frontend
+
+PHASE 14
+Connect every frontend component to real backend data
+
+PHASE 15
+Testing
+
+PHASE 16
+Scientific and engineering audit
+
+Do not skip directly to Phase 13 simply because the UI image is available.
+
+============================================================
+WHEN SOMETHING IS UNKNOWN
+============================================================
+
+Do not guess.
+
+If the dataset does not provide:
+
+- a signal
+- a label
+- a timestamp
+- a physical parameter
+- an evaluation metric
+- an equilibrium geometry
+
+then document that limitation.
+
+Do not invent a replacement.
+
+============================================================
+FINAL QUALITY STANDARD
+============================================================
+
+The finished application should not merely LOOK like a tokamak digital
+twin.
+
+It must actually demonstrate:
+
+Real experimental data
+        ↓
+Real preprocessing
+        ↓
+Real features
+        ↓
+Real Random Forest
+        ↓
+Real predictions
+        ↓
+Real C-Mod evaluation
+        ↓
+Real shot replay
+        ↓
+Digital twin visualization
+
+The UI image is the visual inspiration.
+
+The real datasets and CODEX_PROJECT_PLAN.md determine what the application
+is actually allowed to claim.
+
+Before declaring the project complete, perform the full audit specified
+in CODEX_PROJECT_PLAN.md.

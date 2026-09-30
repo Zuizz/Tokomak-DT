@@ -1,0 +1,2 @@
+# Preserve exact bytes, including pinned evidence referenced by SHA-256.
+* -text

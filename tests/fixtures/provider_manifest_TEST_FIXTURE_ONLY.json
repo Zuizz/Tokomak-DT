@@ -1,0 +1,10 @@
+{
+  "schema_version": "provider-export-v1",
+  "provider": "TEST_FIXTURE_ONLY",
+  "documentation_reference": ["NOT SCIENTIFIC EVIDENCE"],
+  "channels": [
+    {"machine": "jtext", "exported_channel_name": "ip"},
+    {"machine": "hl2a", "exported_channel_name": "CCO-LFB:LFEX-IP"},
+    {"machine": "cmod", "exported_channel_name": "\\ip"}
+  ]
+}

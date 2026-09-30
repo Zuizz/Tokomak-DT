@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Provider export evidence (validation is not approval)",
+  "type": "object",
+  "required": ["schema_version", "channels"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "provider-export-v1"},
+    "provider": {"type": "string"},
+    "dataset": {"type": "string"},
+    "version": {"type": "string"},
+    "authentication": {"$ref": "#/$defs/evidence"},
+    "provenance": {"$ref": "#/$defs/evidence"},
+    "documentation_reference": {"type": "array", "items": {"type": "string"}},
+    "channels": {"type": "array", "items": {"$ref": "#/$defs/channel"}}
+  },
+  "$defs": {
+    "evidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {"enum": ["DOCUMENTED", "OBSERVED", "INFERRED", "UNKNOWN"]},
+        "value": {},
+        "references": {"type": "array", "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "channel": {
+      "type": "object", "additionalProperties": false,
+      "required": ["machine", "exported_channel_name"],
+      "properties": {
+        "machine": {"enum": ["jtext", "hl2a", "cmod"]},
+        "exported_channel_name": {"type": "string", "minLength": 1},
+        "channel_identifier": {"$ref": "#/$defs/evidence"},
+        "source_archive": {"$ref": "#/$defs/evidence"},
+        "export_version": {"$ref": "#/$defs/evidence"},
+        "physical_quantity": {"$ref": "#/$defs/evidence"},
+        "units": {"$ref": "#/$defs/evidence"},
+        "polarity": {"$ref": "#/$defs/evidence"},
+        "calibration": {"$ref": "#/$defs/evidence"},
+        "scale": {"$ref": "#/$defs/evidence"},
+        "offset": {"$ref": "#/$defs/evidence"},
+        "filtering": {"$ref": "#/$defs/evidence"},
+        "transformations": {"$ref": "#/$defs/evidence"},
+        "sampling_rate": {"$ref": "#/$defs/evidence"},
+        "timestamp_definition": {"$ref": "#/$defs/evidence"},
+        "acquisition_start_time": {"$ref": "#/$defs/evidence"},
+        "event_timing_definition": {"$ref": "#/$defs/evidence"},
+        "causal_availability": {"$ref": "#/$defs/evidence"},
+        "cross_machine_mapping": {"$ref": "#/$defs/evidence"},
+        "provenance": {"$ref": "#/$defs/evidence"}
+      }
+    }
+  }
+}

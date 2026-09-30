@@ -1,0 +1,37 @@
+{
+  "version": "prealignment-v1",
+  "status": "blocked_pending_channel_evidence",
+  "approved_mapping": {},
+  "training_machines": ["jtext", "hl2a"],
+  "held_out_machines": ["cmod"],
+  "development_policy_basis": "Provider documentation and fixed diagnostic groups only; no C-Mod coverage, values or labels used for selection.",
+  "missing_channels": "retain_shot_report_missing_no_imputation",
+  "timestamp_policy": {
+    "source_time_unit": "s",
+    "source_rate_unit": "Hz",
+    "evidence": "jddb:0e83dcb09fbda5dccbb3071594e374f9d6acedac:processor/readme.md:19",
+    "formula": "StartTime + arange(N) / SampleRate",
+    "conversion": "none",
+    "physical_acquisition_origin": "UNKNOWN",
+    "per_channel_availability_latency": "UNKNOWN"
+  },
+  "sampling_policy": {"mode": "native", "target_rate": null, "interpolation": "none", "filter": "none", "approved_transformations": []},
+  "forbidden_predictor_names": ["time_until_disrupt", "IsDisrupt", "DownTime", "alarm_tag"],
+  "candidate_sets": {
+    "basic_three": {
+      "canonical_signals": ["plasma current", "line integral density(center chord)", "loop voltage"],
+      "status": "coverage_scenario_only",
+      "reason": "Three scalar diagnostic families identified in source descriptions; fixed before any new inventory/held-out coverage calculation. Density definition remains disputed."
+    },
+    "basic_six": {
+      "canonical_signals": ["plasma current", "toroidal magnetic field", "horizontal displacement", "vertical displacement", "line integral density(center chord)", "loop voltage"],
+      "status": "coverage_scenario_only",
+      "reason": "All six basic shared scalar diagnostic rows in the table, excluding C3 which has no HL-2A correspondence. No ranking by coverage or outcomes."
+    },
+    "basic_three_plus_q95": {
+      "canonical_signals": ["plasma current", "line integral density(center chord)", "loop voltage", "q95 proxy"],
+      "status": "coverage_scenario_only",
+      "reason": "Fixed illustration of adding an explicitly extracted proxy; does not approve derived-channel causality."
+    }
+  }
+}

@@ -1,0 +1,7 @@
+# Stateless native-grid policy. No fitted or population-derived parameters.
+nonfinite = "mask"
+timestamp_order = "reject"
+duplicates = "reject"
+alignment = "exact_grid_only"
+resampling = "disabled"
+physical_bounds = "unavailable"

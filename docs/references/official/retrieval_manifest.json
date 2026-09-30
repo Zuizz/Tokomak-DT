@@ -1,0 +1,269 @@
+{
+  "retrieved_at_utc": "2026-09-27T17:31:52.715297+00:00",
+  "sources": [
+    {
+      "url": "https://api.github.com/repos/jtext-103/itu_dode_demo/commits/master",
+      "resolved_url": "https://api.github.com/repos/jtext-103/itu_dode_demo/commits/master",
+      "path": "itu_dode_demo\\commit.json",
+      "bytes": 40204,
+      "sha256": "92cafa4e0768e468bfd7ba3812e23be9dc8e3cdc404f747ff0d57b46d153f071",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/itu_dode_demo/dbcfd91e8eed47a0695899cbdef369d9542bc664/README.md",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/itu_dode_demo/dbcfd91e8eed47a0695899cbdef369d9542bc664/README.md",
+      "path": "itu_dode_demo\\README.md",
+      "bytes": 7122,
+      "sha256": "4c75682020373ebae523dfd86ea7a68563a45500edd94949914535184c95ce66",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/itu_dode_demo/dbcfd91e8eed47a0695899cbdef369d9542bc664/ITU%20data%20-%20signal.csv",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/itu_dode_demo/dbcfd91e8eed47a0695899cbdef369d9542bc664/ITU%20data%20-%20signal.csv",
+      "path": "itu_dode_demo\\ITU data - signal.csv",
+      "bytes": 8079,
+      "sha256": "91dce4ee9d5f6197cfbbeed127a707edf72d4830c82186eead303d98a6e3b903",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/itu_dode_demo/dbcfd91e8eed47a0695899cbdef369d9542bc664/freq_main_processing.py",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/itu_dode_demo/dbcfd91e8eed47a0695899cbdef369d9542bc664/freq_main_processing.py",
+      "path": "itu_dode_demo\\freq_main_processing.py",
+      "bytes": 5359,
+      "sha256": "4119bc847fcab342444acea81e190fe2e367a7c955ad552b20ec4aec02105136",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/itu_dode_demo/dbcfd91e8eed47a0695899cbdef369d9542bc664/model_traning_eval.py",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/itu_dode_demo/dbcfd91e8eed47a0695899cbdef369d9542bc664/model_traning_eval.py",
+      "path": "itu_dode_demo\\model_traning_eval.py",
+      "bytes": 5140,
+      "sha256": "ed5d088dc5deb096678644cc59af6df678379fe9ff562fde3a0f3714b13bec50",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/itu_dode_demo/dbcfd91e8eed47a0695899cbdef369d9542bc664/util/basic_processor.py",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/itu_dode_demo/dbcfd91e8eed47a0695899cbdef369d9542bc664/util/basic_processor.py",
+      "path": "itu_dode_demo\\util\\basic_processor.py",
+      "bytes": 8054,
+      "sha256": "42b7548d3682df41d74336a89847140f3957f76eef73c4644ba8d37134ced05a",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/itu_dode_demo/dbcfd91e8eed47a0695899cbdef369d9542bc664/util/file_process.py",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/itu_dode_demo/dbcfd91e8eed47a0695899cbdef369d9542bc664/util/file_process.py",
+      "path": "itu_dode_demo\\util\\file_process.py",
+      "bytes": 74,
+      "sha256": "5812527c7d06eed8ff123b98c56e8b215af728b719655373025a64c3530fffc8",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/itu_dode_demo/dbcfd91e8eed47a0695899cbdef369d9542bc664/util/high_freq_process.py",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/itu_dode_demo/dbcfd91e8eed47a0695899cbdef369d9542bc664/util/high_freq_process.py",
+      "path": "itu_dode_demo\\util\\high_freq_process.py",
+      "bytes": 1564,
+      "sha256": "bdb49c36c480e7b06f88558640e6346f286f2622627ca7770956def5691a5b84",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/itu_dode_demo/dbcfd91e8eed47a0695899cbdef369d9542bc664/util/ip_error_process.py",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/itu_dode_demo/dbcfd91e8eed47a0695899cbdef369d9542bc664/util/ip_error_process.py",
+      "path": "itu_dode_demo\\util\\ip_error_process.py",
+      "bytes": 775,
+      "sha256": "a4877892aafb8dc11e24d612244592a8c837d2a71a3028a274924225604a6796",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/itu_dode_demo/dbcfd91e8eed47a0695899cbdef369d9542bc664/util/rotating_mode_std_processor.py",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/itu_dode_demo/dbcfd91e8eed47a0695899cbdef369d9542bc664/util/rotating_mode_std_processor.py",
+      "path": "itu_dode_demo\\util\\rotating_mode_std_processor.py",
+      "bytes": 892,
+      "sha256": "46724ca716dc1c2f14cb78020f571f8a3e14b1181f9b5765a7bfcec748bd263a",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/itu_dode_demo/dbcfd91e8eed47a0695899cbdef369d9542bc664/data/readme.md",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/itu_dode_demo/dbcfd91e8eed47a0695899cbdef369d9542bc664/data/readme.md",
+      "path": "itu_dode_demo\\data\\readme.md",
+      "bytes": 4225,
+      "sha256": "108a7e756367d6166beb9071b12859fe08339d8c69f96c34ed19338b949c1cee",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/itu_dode_demo/dbcfd91e8eed47a0695899cbdef369d9542bc664/freq_main_processing.ipynb",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/itu_dode_demo/dbcfd91e8eed47a0695899cbdef369d9542bc664/freq_main_processing.ipynb",
+      "path": "itu_dode_demo\\freq_main_processing.ipynb",
+      "bytes": 14937,
+      "sha256": "9a87f7f4937aec4c6e7fe005f5aae9869a23c3743382c0015dd287a4cddd2996",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/itu_dode_demo/dbcfd91e8eed47a0695899cbdef369d9542bc664/model_traning_eval.ipynb",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/itu_dode_demo/dbcfd91e8eed47a0695899cbdef369d9542bc664/model_traning_eval.ipynb",
+      "path": "itu_dode_demo\\model_traning_eval.ipynb",
+      "bytes": 26861,
+      "sha256": "ddf60075ad2f95e2bc439ab63906e96f5df12dc59fbd4b5b0b6d779b5e941cdf",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://api.github.com/repos/jtext-103/jddb/commits/master",
+      "resolved_url": "https://api.github.com/repos/jtext-103/jddb/commits/master",
+      "path": "jddb\\commit.json",
+      "bytes": 6113,
+      "sha256": "c53647e30055a8d1eac61b1d8516b351c9ce239f8c7488b2f077bba52c0ded49",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/jddb/24229bce4a200c8634550163940d0144047053b0/code/JDDB/jddb/processor/signal.py",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/jddb/24229bce4a200c8634550163940d0144047053b0/code/JDDB/jddb/processor/signal.py",
+      "path": "jddb\\code\\JDDB\\jddb\\processor\\signal.py",
+      "bytes": 1736,
+      "sha256": "2c73d891165d7c1cf93f02816228d0d1adb89c9369f976a5991ef95e965e19fd",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/jddb/24229bce4a200c8634550163940d0144047053b0/code/JDDB/jddb/processor/basic_processors/resampling_processor.py",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/jddb/24229bce4a200c8634550163940d0144047053b0/code/JDDB/jddb/processor/basic_processors/resampling_processor.py",
+      "path": "jddb\\code\\JDDB\\jddb\\processor\\basic_processors\\resampling_processor.py",
+      "bytes": 1218,
+      "sha256": "5538642ac72b7e2b6bfee8a9eefb3d2ceb9feaa24a97e049d2a5baf2c0f11f0f",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/jddb/24229bce4a200c8634550163940d0144047053b0/code/JDDB/jddb/processor/basic_processors/trim_processor.py",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/jddb/24229bce4a200c8634550163940d0144047053b0/code/JDDB/jddb/processor/basic_processors/trim_processor.py",
+      "path": "jddb\\code\\JDDB\\jddb\\processor\\basic_processors\\trim_processor.py",
+      "bytes": 640,
+      "sha256": "cc91e0df58c1d518f81f879d57927893666132e2e1771697e420962161d31bc3",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/jddb/24229bce4a200c8634550163940d0144047053b0/code/JDDB/jddb/processor/basic_processors/clip_processor.py",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/jddb/24229bce4a200c8634550163940d0144047053b0/code/JDDB/jddb/processor/basic_processors/clip_processor.py",
+      "path": "jddb\\code\\JDDB\\jddb\\processor\\basic_processors\\clip_processor.py",
+      "bytes": 1537,
+      "sha256": "064de07335902dc3c1daf7283a38fb9f3eb94914e48fdb675b6d71774bf78cc3",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/jddb/24229bce4a200c8634550163940d0144047053b0/code/JDDB/jddb/processor/readme.md",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/jddb/24229bce4a200c8634550163940d0144047053b0/code/JDDB/jddb/processor/readme.md",
+      "path": "jddb\\code\\JDDB\\jddb\\processor\\readme.md",
+      "bytes": 11993,
+      "sha256": "90566af34638b971694a00784a3cb0817e8201cfc4b740febaa4fad4f30eb2df",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/jddb/24229bce4a200c8634550163940d0144047053b0/code/JDDB/jddb/file_repo/readme.md",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/jddb/24229bce4a200c8634550163940d0144047053b0/code/JDDB/jddb/file_repo/readme.md",
+      "path": "jddb\\code\\JDDB\\jddb\\file_repo\\readme.md",
+      "bytes": 9774,
+      "sha256": "4f390e8e3c83beacca7595a98d97060d2d1407569f9266a63a532ecc2340b519",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/jddb/24229bce4a200c8634550163940d0144047053b0/code/JDDB/jddb/performance/readme.md",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/jddb/24229bce4a200c8634550163940d0144047053b0/code/JDDB/jddb/performance/readme.md",
+      "path": "jddb\\code\\JDDB\\jddb\\performance\\readme.md",
+      "bytes": 12165,
+      "sha256": "aea821024a8a84e0b0a1344a7e9a5b642aba27a6d4e2bfab644ff6c4b34be4ee",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/jddb/24229bce4a200c8634550163940d0144047053b0/Examples/code/basic_processor.py",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/jddb/24229bce4a200c8634550163940d0144047053b0/Examples/code/basic_processor.py",
+      "path": "jddb\\Examples\\code\\basic_processor.py",
+      "bytes": 6325,
+      "sha256": "e98f5a828d9aa8bc65b7cc34771847f193e43b4694c540c2d64daaabf7a5f53c",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://docs.google.com/spreadsheets/d/1iQk_qexTwmU3ybUgXBORUEjzxrTQRTdw8roCBDTEmpA/edit?usp=sharing",
+      "resolved_url": "https://docs.google.com/spreadsheets/d/1iQk_qexTwmU3ybUgXBORUEjzxrTQRTdw8roCBDTEmpA/edit?usp=sharing",
+      "path": "signal_sheet.html",
+      "bytes": 352185,
+      "sha256": "6417d21bce78567f7fe633dc3009934e9953d54e10edf4fc01e3ed90198993d8",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://docs.google.com/spreadsheets/d/1iQk_qexTwmU3ybUgXBORUEjzxrTQRTdw8roCBDTEmpA/gviz/tq?tqx=out:csv",
+      "resolved_url": "https://docs.google.com/spreadsheets/d/1iQk_qexTwmU3ybUgXBORUEjzxrTQRTdw8roCBDTEmpA/gviz/tq?tqx=out:csv",
+      "path": "signal_sheet.csv",
+      "bytes": 15931,
+      "sha256": "d4e1c24ae9ed9fbb42695cfcdf4c1e6d37e2e374504a439f8bd7f1708d338464",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://api.github.com/repos/jtext-103/jddb/commits?until=2023-11-12T23:59:59Z&per_page=1",
+      "resolved_url": "https://api.github.com/repos/jtext-103/jddb/commits?until=2023-11-12T23:59:59Z&per_page=1",
+      "path": "jddb\\challenge_history.json",
+      "bytes": 3153,
+      "sha256": "2b8b290dbc798a4e86dae571bc665b6b2e342652ce6b9a2858d81e707f55d737",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/jddb/0e83dcb09fbda5dccbb3071594e374f9d6acedac/code/JDDB/jddb/processor/signal.py",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/jddb/0e83dcb09fbda5dccbb3071594e374f9d6acedac/code/JDDB/jddb/processor/signal.py",
+      "path": "jddb_challenge\\code\\JDDB\\jddb\\processor\\signal.py",
+      "bytes": 1471,
+      "sha256": "95b249d1950d628e6539fdaa3cf16cc1622f5439de0af780564b7f1b70f665f4",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/jddb/0e83dcb09fbda5dccbb3071594e374f9d6acedac/code/JDDB/jddb/processor/basic_processors/resampling_processor.py",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/jddb/0e83dcb09fbda5dccbb3071594e374f9d6acedac/code/JDDB/jddb/processor/basic_processors/resampling_processor.py",
+      "path": "jddb_challenge\\code\\JDDB\\jddb\\processor\\basic_processors\\resampling_processor.py",
+      "bytes": 1195,
+      "sha256": "171636d2c8edcc094fc4b151111b788e9af0b27f47b57225ce31e1bd5dc3adf0",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/jddb/0e83dcb09fbda5dccbb3071594e374f9d6acedac/code/JDDB/jddb/processor/basic_processors/trim_processor.py",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/jddb/0e83dcb09fbda5dccbb3071594e374f9d6acedac/code/JDDB/jddb/processor/basic_processors/trim_processor.py",
+      "path": "jddb_challenge\\code\\JDDB\\jddb\\processor\\basic_processors\\trim_processor.py",
+      "bytes": 640,
+      "sha256": "cc91e0df58c1d518f81f879d57927893666132e2e1771697e420962161d31bc3",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/jddb/0e83dcb09fbda5dccbb3071594e374f9d6acedac/code/JDDB/jddb/processor/basic_processors/clip_processor.py",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/jddb/0e83dcb09fbda5dccbb3071594e374f9d6acedac/code/JDDB/jddb/processor/basic_processors/clip_processor.py",
+      "path": "jddb_challenge\\code\\JDDB\\jddb\\processor\\basic_processors\\clip_processor.py",
+      "bytes": 1323,
+      "sha256": "99022f279af762c93a1485e5f4c723e16129d62254effb7fd0f2f99a44aa2269",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/jddb/0e83dcb09fbda5dccbb3071594e374f9d6acedac/code/JDDB/jddb/processor/readme.md",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/jddb/0e83dcb09fbda5dccbb3071594e374f9d6acedac/code/JDDB/jddb/processor/readme.md",
+      "path": "jddb_challenge\\code\\JDDB\\jddb\\processor\\readme.md",
+      "bytes": 11993,
+      "sha256": "90566af34638b971694a00784a3cb0817e8201cfc4b740febaa4fad4f30eb2df",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/jddb/0e83dcb09fbda5dccbb3071594e374f9d6acedac/code/JDDB/jddb/file_repo/readme.md",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/jddb/0e83dcb09fbda5dccbb3071594e374f9d6acedac/code/JDDB/jddb/file_repo/readme.md",
+      "path": "jddb_challenge\\code\\JDDB\\jddb\\file_repo\\readme.md",
+      "bytes": 9774,
+      "sha256": "4f390e8e3c83beacca7595a98d97060d2d1407569f9266a63a532ecc2340b519",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/jddb/0e83dcb09fbda5dccbb3071594e374f9d6acedac/code/JDDB/jddb/performance/readme.md",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/jddb/0e83dcb09fbda5dccbb3071594e374f9d6acedac/code/JDDB/jddb/performance/readme.md",
+      "path": "jddb_challenge\\code\\JDDB\\jddb\\performance\\readme.md",
+      "bytes": 12165,
+      "sha256": "aea821024a8a84e0b0a1344a7e9a5b642aba27a6d4e2bfab644ff6c4b34be4ee",
+      "status": "downloaded"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jtext-103/jddb/0e83dcb09fbda5dccbb3071594e374f9d6acedac/Examples/code/basic_processor.py",
+      "resolved_url": "https://raw.githubusercontent.com/jtext-103/jddb/0e83dcb09fbda5dccbb3071594e374f9d6acedac/Examples/code/basic_processor.py",
+      "path": "jddb_challenge\\Examples\\code\\basic_processor.py",
+      "bytes": 6325,
+      "sha256": "e98f5a828d9aa8bc65b7cc34771847f193e43b4694c540c2d64daaabf7a5f53c",
+      "status": "downloaded"
+    }
+  ]
+}

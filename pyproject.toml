@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tokamak-twin"
+version = "0.1.0"
+description = "Real experimental tokamak data ingestion and disruption monitoring"
+requires-python = ">=3.12"
+dependencies = ["numpy==2.5.3", "h5py==3.16.0", "jsonschema==4.26.0", "scikit-learn==1.9.1"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

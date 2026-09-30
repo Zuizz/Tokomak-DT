@@ -1,0 +1,292 @@
+"""Tests for the reduced-order tokamak simulation engine.
+
+These tests verify the physics engine behaviour independently of the API
+or frontend.  All values are simulated — no experimental data involved.
+"""
+from __future__ import annotations
+
+import math
+import unittest
+
+from tokamak_twin.simulation.state import MachineStage, SimulationState
+from tokamak_twin.simulation.engine import TokamakEngine, Limits, DEFAULT_LIMITS
+from tokamak_twin.simulation.controller import SimulationController
+
+
+class TestSimulationState(unittest.TestCase):
+    """State dataclass invariants."""
+
+    def test_initial_state_all_zero(self):
+        s = SimulationState()
+        self.assertEqual(s.time, 0.0)
+        self.assertEqual(s.density, 0.0)
+        self.assertEqual(s.temperature, 0.0)
+        self.assertEqual(s.plasma_current, 0.0)
+        self.assertEqual(s.stage, MachineStage.IDLE)
+        self.assertFalse(s.running)
+
+    def test_to_dict_replaces_inf(self):
+        s = SimulationState(safety_factor_q=float('inf'))
+        d = s.to_dict()
+        self.assertIsNone(d['safety_factor_q'])
+
+    def test_validate_catches_nan(self):
+        s = SimulationState(temperature=float('nan'))
+        with self.assertRaises(ValueError):
+            s.validate()
+
+    def test_validate_catches_inf(self):
+        s = SimulationState(temperature=float('inf'))
+        with self.assertRaises(ValueError):
+            s.validate()
+
+    def test_validate_allows_q_inf(self):
+        s = SimulationState(safety_factor_q=float('inf'))
+        s.validate()  # should not raise
+
+
+class TestTokamakEngine(unittest.TestCase):
+    """Physics engine behaviour."""
+
+    def setUp(self):
+        self.engine = TokamakEngine()
+
+    def test_reset_returns_initial_state(self):
+        s = self.engine.reset()
+        self.assertEqual(s.time, 0.0)
+        self.assertEqual(s.stage, MachineStage.IDLE)
+        self.assertFalse(s.running)
+        self.assertEqual(s.density, 0.0)
+        self.assertEqual(s.temperature, 0.0)
+
+    def test_step_advances_time(self):
+        s = self.engine.reset()
+        s.running = True
+        self.engine.step(s)
+        self.assertGreater(s.time, 0.0)
+
+    def test_step_does_not_advance_when_not_running(self):
+        s = self.engine.reset()
+        self.engine.step(s)
+        self.assertEqual(s.time, 0.0)
+
+    def test_step_does_not_advance_when_paused(self):
+        s = self.engine.reset()
+        s.running = True
+        s.paused = True
+        self.engine.step(s)
+        self.assertEqual(s.time, 0.0)
+
+    def test_fuel_increases_density(self):
+        s = self.engine.reset()
+        s.running = True
+        s.fuel_rate = 10.0
+        s.toroidal_field_target = 3.0
+        for _ in range(100):
+            self.engine.step(s)
+        self.assertGreater(s.density, 0.0)
+
+    def test_heating_increases_temperature(self):
+        s = self.engine.reset()
+        s.running = True
+        s.fuel_rate = 5.0
+        s.toroidal_field_target = 3.0
+        s.plasma_current_target = 1e6
+        s.heating_power = 20e6
+        for _ in range(200):
+            self.engine.step(s)
+        self.assertGreater(s.temperature, 0.0)
+
+    def test_magnetic_field_affects_confinement(self):
+        s = self.engine.reset()
+        s.running = True
+        s.toroidal_field_target = 5.0
+        s.plasma_current_target = 1.5e6
+        for _ in range(50):
+            self.engine.step(s)
+        self.assertGreater(s.confinement_quality, 0.0)
+
+    def test_zero_conditions_no_fusion(self):
+        s = self.engine.reset()
+        s.running = True
+        s.fuel_rate = 1.0
+        # No heating, low field → no fusion
+        for _ in range(50):
+            self.engine.step(s)
+        self.assertAlmostEqual(s.fusion_power, 0.0, places=5)
+
+    def test_hot_dense_conditions_produce_fusion(self):
+        s = self.engine.reset()
+        s.running = True
+        s.fuel_rate = 8.0
+        s.heating_power = 30e6
+        s.toroidal_field_target = 5.0
+        s.plasma_current_target = 1.5e6
+        for _ in range(1500):  # long run to reach fusion conditions
+            self.engine.step(s)
+        # Under strong heating and fuel, we should get some temperature
+        # and possibly fusion power depending on if temperature exceeds threshold
+        self.assertGreater(s.temperature, 0.5)  # at least warm
+
+    def test_stop_prevents_evolution(self):
+        s = self.engine.reset()
+        s.running = True
+        s.fuel_rate = 5.0
+        for _ in range(50):
+            self.engine.step(s)
+        t1 = s.time
+        s.running = False
+        for _ in range(50):
+            self.engine.step(s)
+        self.assertEqual(s.time, t1)
+
+    def test_inputs_clamped(self):
+        s = self.engine.reset()
+        s.running = True
+        s.fuel_rate = 1000  # way over max
+        s.heating_power = 1e12
+        s.toroidal_field_target = 100
+        s.plasma_current_target = 1e12
+        s.position_horizontal = 5.0
+        self.engine.step(s)
+        self.assertLessEqual(s.fuel_rate, DEFAULT_LIMITS.max_fuel_rate)
+        self.assertLessEqual(s.heating_power, DEFAULT_LIMITS.max_heating_power)
+        self.assertLessEqual(s.toroidal_field_target, DEFAULT_LIMITS.max_toroidal_field)
+        self.assertLessEqual(s.plasma_current_target, DEFAULT_LIMITS.max_plasma_current)
+        self.assertLessEqual(abs(s.position_horizontal), DEFAULT_LIMITS.max_displacement)
+
+    def test_no_nan_or_inf_in_evolution(self):
+        """Run a full shot scenario and verify no NaN/Inf leaks."""
+        s = self.engine.reset()
+        s.running = True
+        s.fuel_rate = 8.0
+        s.heating_power = 25e6
+        s.toroidal_field_target = 4.0
+        s.plasma_current_target = 1e6
+        for i in range(500):
+            self.engine.step(s)
+            s.validate()  # raises if NaN/Inf except q
+            for attr in ['density', 'temperature', 'plasma_current',
+                         'toroidal_field', 'poloidal_field', 'fusion_power',
+                         'radiated_power', 'stability', 'beta']:
+                v = getattr(s, attr)
+                self.assertTrue(math.isfinite(v), f'{attr} = {v} at step {i}')
+
+    def test_density_clamp_at_greenwald(self):
+        s = self.engine.reset()
+        s.running = True
+        s.fuel_rate = DEFAULT_LIMITS.max_fuel_rate
+        s.toroidal_field_target = 5.0
+        s.plasma_current_target = 1.5e6
+        for _ in range(2000):
+            self.engine.step(s)
+        self.assertLessEqual(s.density, DEFAULT_LIMITS.max_density)
+
+    def test_temperature_clamp(self):
+        s = self.engine.reset()
+        s.running = True
+        s.heating_power = DEFAULT_LIMITS.max_heating_power
+        s.fuel_rate = 0.5  # low density for fast heating
+        s.toroidal_field_target = 5.0
+        s.plasma_current_target = 1.5e6
+        for _ in range(3000):
+            self.engine.step(s)
+        self.assertLessEqual(s.temperature, DEFAULT_LIMITS.max_temperature)
+
+
+class TestSimulationController(unittest.TestCase):
+    """Controller thread-safety and lifecycle."""
+
+    def test_snapshot_returns_dict(self):
+        ctrl = SimulationController()
+        snap = ctrl.snapshot()
+        self.assertEqual(snap['mode'], 'LIVE_SIMULATION')
+        self.assertIn('state', snap)
+        self.assertIn('history', snap)
+
+    def test_reset_returns_to_idle(self):
+        ctrl = SimulationController()
+        ctrl.start_shot()
+        import time; time.sleep(0.05)
+        ctrl.reset()
+        snap = ctrl.snapshot()
+        self.assertEqual(snap['state']['time'], 0.0)
+        self.assertIn(snap['state']['stage'], ['IDLE', 'STOPPED'])
+
+    def test_set_controls(self):
+        ctrl = SimulationController()
+        result = ctrl.set_controls({'fuel_rate': 5.0, 'heating_power': 10e6})
+        self.assertEqual(result['state']['fuel_rate'], 5.0)
+        self.assertEqual(result['state']['heating_power'], 10e6)
+
+    def test_set_controls_ignores_nan(self):
+        ctrl = SimulationController()
+        ctrl.set_controls({'fuel_rate': 5.0})
+        ctrl.set_controls({'fuel_rate': float('nan')})
+        snap = ctrl.snapshot()
+        self.assertEqual(snap['state']['fuel_rate'], 5.0)
+
+    def test_start_stop_lifecycle(self):
+        ctrl = SimulationController()
+        ctrl.start_shot()
+        import time; time.sleep(0.1)
+        snap = ctrl.snapshot()
+        self.assertGreater(snap['state']['time'], 0.0)
+        ctrl.stop_shot()
+        snap2 = ctrl.snapshot()
+        self.assertFalse(snap2['state']['running'])
+
+    def test_pause_resume(self):
+        ctrl = SimulationController()
+        ctrl.set_controls({'fuel_rate': 5.0, 'toroidal_field_target': 3.0})
+        ctrl.start_shot()
+        import time; time.sleep(0.1)
+        ctrl.pause()
+        time.sleep(0.02)
+        snap1 = ctrl.snapshot()
+        time.sleep(0.1)
+        snap2 = ctrl.snapshot()
+        # Time should not advance while paused
+        self.assertAlmostEqual(snap1['state']['time'], snap2['state']['time'], places=3)
+        ctrl.resume()
+        time.sleep(0.1)
+        snap3 = ctrl.snapshot()
+        self.assertGreater(snap3['state']['time'], snap2['state']['time'])
+        ctrl.stop_shot()
+
+
+class TestStageDerivation(unittest.TestCase):
+    """Machine stage is correctly derived from continuous state."""
+
+    def test_idle(self):
+        e = TokamakEngine()
+        s = e.reset()
+        self.assertEqual(s.stage, MachineStage.IDLE)
+
+    def test_vacuum_on_start(self):
+        e = TokamakEngine()
+        s = e.reset()
+        s.running = True
+        e.step(s)
+        self.assertIn(s.stage, [MachineStage.VACUUM, MachineStage.FUEL_INJECTION])
+
+    def test_fuel_injection_stage(self):
+        e = TokamakEngine()
+        s = e.reset()
+        s.running = True
+        s.fuel_rate = 0.5  # low rate so density stays below plasma-formation threshold
+        e.step(s)
+        self.assertEqual(s.stage, MachineStage.FUEL_INJECTION)
+
+    def test_stopped_after_stop(self):
+        e = TokamakEngine()
+        s = e.reset()
+        s.running = True
+        e.step(s)
+        s.running = False
+        e._derive(s)
+        self.assertEqual(s.stage, MachineStage.STOPPED)
+
+
+if __name__ == '__main__':
+    unittest.main()

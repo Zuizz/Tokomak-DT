@@ -1,0 +1,12 @@
+# Paths are relative to this configuration's parent directory (project root).
+[datasets.jtext]
+root = "data/raw/jtext/shots/processed_data_1k_5k_final"
+inventory = "artifacts/inventory/jtext_summary.json"
+
+[datasets.hl2a]
+root = "data/raw/hl2a/shots/JDDB_repo_2A_5k"
+inventory = "artifacts/inventory/hl2a_summary.json"
+
+[datasets.cmod]
+root = "data/raw/cmod/cmod"
+inventory = "artifacts/inventory/cmod_summary.json"

@@ -1,0 +1,510 @@
+I am providing you with TWO project references:
+
+1. CODEX_PROJECT_PLAN.md
+2. A UI/UX reference image for the Tokamak Digital Twin
+
+You must use BOTH.
+
+IMPORTANT:
+
+CODEX_PROJECT_PLAN.md is the PRIMARY TECHNICAL SOURCE OF TRUTH.
+
+The attached UI image is ONLY a VISUAL AND UX REFERENCE.
+
+Do not copy numerical values, fake signals, shot IDs, model metrics,
+probabilities, or other data shown in the image.
+
+The actual application must be driven by the real C-Mod, J-TEXT and HL-2A
+datasets supplied with this project.
+
+============================================================
+PROJECT
+============================================================
+
+Project:
+
+Multi-Machine Disruption Prediction Challenge for Fusion Energy by ITU
+
+Goal:
+
+Build a real-data tokamak disruption prediction system and a software
+digital twin representing the observable operational state of the tokamak.
+
+Training machines:
+
+- J-TEXT
+- HL-2A
+
+Unseen final evaluation:
+
+- C-Mod
+
+Initial ML model:
+
+- Random Forest
+
+The complete technical requirements are already defined in
+CODEX_PROJECT_PLAN.md.
+
+Read that document completely before implementing anything.
+
+============================================================
+IMPORTANT: DO NOT START BY BUILDING A STATIC UI
+============================================================
+
+Do NOT create a beautiful frontend with fake data first.
+
+The project must be built around the real data pipeline.
+
+The correct dependency is:
+
+REAL DATA
+    ↓
+DATA DISCOVERY
+    ↓
+VALIDATION
+    ↓
+CLEANING
+    ↓
+ALIGNMENT
+    ↓
+LABELING
+    ↓
+CAUSAL FEATURES
+    ↓
+RANDOM FOREST
+    ↓
+VALIDATION
+    ↓
+FROZEN MODEL
+    ↓
+C-MOD EVALUATION
+    ↓
+INFERENCE API
+    ↓
+DIGITAL TWIN
+    ↓
+FRONTEND
+
+The frontend should eventually visualize the real outputs of this pipeline.
+
+============================================================
+DATA INTEGRITY — ABSOLUTE REQUIREMENT
+============================================================
+
+Never create fake data to make the application look complete.
+
+Never create:
+
+- fake HDF5 files
+- fake H5 files
+- fake CSV files
+- fake shots
+- fake plasma signals
+- fake disruption timestamps
+- fake labels
+- fake model metrics
+- fake predictions
+- fake ROC curves
+- fake warning times
+
+Do not use the values shown in the UI image as application data.
+
+If the backend has not produced a value yet, the UI must display an honest
+state such as:
+
+"Not available"
+
+"Awaiting model"
+
+"Ground truth unavailable"
+
+"No evaluation performed"
+
+"Model not trained"
+
+instead of inventing a value.
+
+============================================================
+READ THE DOCUMENT FIRST
+============================================================
+
+Before writing code:
+
+1. Read CODEX_PROJECT_PLAN.md completely.
+2. Inspect the existing repository.
+3. Inspect AGENTS.md if it exists.
+4. Inspect PROJECT_STATE.md if it exists.
+5. Locate the three real archives.
+6. Inspect their contents.
+7. Determine their actual schema.
+
+Do not assume the structure of the datasets.
+
+The real dataset schema must determine:
+
+- signal names
+- timestamps
+- labels
+- shot identifiers
+- sampling rates
+- available diagnostics
+- missing data handling
+- preprocessing
+- feature engineering
+
+============================================================
+THE UI IMAGE
+============================================================
+
+The attached image represents the desired general direction.
+
+Use it for:
+
+- layout inspiration
+- information hierarchy
+- dashboard composition
+- navigation
+- card placement
+- signal visualization
+- tokamak visualization
+- prediction panel
+- shot timeline
+- evaluation section
+- model information
+- digital twin presentation
+
+Do NOT reproduce it pixel-for-pixel.
+
+Create an original implementation.
+
+The final application should feel like a professional scientific /
+engineering application rather than an AI-generated concept.
+
+============================================================
+VISUAL STYLE
+============================================================
+
+The reference image uses a dark scientific dashboard.
+
+You may use that general direction, but prioritize usability and
+scientific clarity over visual effects.
+
+The design should have:
+
+- professional engineering appearance
+- restrained colors
+- clear typography
+- strong information hierarchy
+- clean charts
+- subtle borders
+- consistent spacing
+- compact information cards
+- clear status indicators
+- functional controls
+- responsive layout
+
+Avoid:
+
+- excessive neon
+- excessive glowing effects
+- unnecessary gradients
+- excessive glassmorphism
+- sci-fi holographic UI
+- decorative 3D effects
+- giant glowing cards
+- fake futuristic controls
+- unnecessary animation
+
+It should look like software developed by a real fusion research /
+engineering team.
+
+============================================================
+MAIN DASHBOARD
+============================================================
+
+Create a dashboard similar in information architecture to the reference.
+
+Possible layout:
+
+------------------------------------------------------------
+TOP BAR
+------------------------------------------------------------
+
+ITU Challenge
+
+Multi-Machine Disruption Prediction for Fusion Energy
+
+Machine selector:
+
+J-TEXT
+HL-2A
+C-Mod
+
+Shot selector:
+
+Actual available shot IDs.
+
+Model status:
+
+Actual backend status.
+
+Do not hard-code:
+
+"Model Ready"
+
+unless the actual backend confirms that a model exists.
+
+------------------------------------------------------------
+LEFT NAVIGATION
+------------------------------------------------------------
+
+Possible sections:
+
+Dashboard
+Tokamak View
+Signal Explorer
+Prediction
+Evaluation
+Data
+Model
+Digital Twin
+Reports
+Documentation
+
+Navigation should correspond to real functionality.
+
+Do not create menu items that have no meaningful implementation unless
+they are clearly marked as planned.
+
+------------------------------------------------------------
+TOKAMAK DIGITAL TWIN VIEW
+------------------------------------------------------------
+
+The central area should show a visual representation of the tokamak.
+
+This can be:
+
+- a realistic 2D scientific cross-section
+- a machine schematic
+- a carefully designed 3D visualization if justified
+
+IMPORTANT:
+
+Do not claim that the visualization is a physics simulation if it is not.
+
+If actual equilibrium geometry is unavailable, clearly treat the graphic
+as a schematic representation.
+
+The visualization should communicate the current machine state.
+
+For example:
+
+Machine:
+C-Mod
+
+Shot:
+actual shot
+
+Current time:
+actual replay time
+
+State:
+Stable / Warning / Predicted disruption
+
+These values must come from the backend.
+
+------------------------------------------------------------
+DISRUPTION PREDICTION PANEL
+------------------------------------------------------------
+
+Show actual:
+
+Disruption probability
+
+Warning state
+
+Prediction threshold
+
+Current timestamp
+
+Shot ID
+
+Machine
+
+Prediction window
+
+Potential states:
+
+STABLE
+WARNING
+DISRUPTION RISK
+
+Do not hard-code the probability.
+
+The probability must come from the Random Forest.
+
+------------------------------------------------------------
+KEY SIGNALS
+------------------------------------------------------------
+
+Display real diagnostic signals.
+
+DO NOT automatically use the signal names shown in the image.
+
+First inspect the datasets.
+
+Then choose appropriate actual signals.
+
+The signal viewer should support:
+
+- selecting signals
+- synchronized time axis
+- zooming
+- tooltips
+- current-time cursor
+- replay
+- recent-window view
+- full-shot view
+
+All values must originate from the real dataset.
+
+------------------------------------------------------------
+SHOT REPLAY
+------------------------------------------------------------
+
+This should be one of the major features of the digital twin.
+
+Allow the user to:
+
+1. Select machine.
+2. Select real shot.
+3. Load shot.
+4. Start replay.
+5. Pause.
+6. Change playback speed.
+7. Scrub through the shot.
+8. Observe signals changing.
+9. Observe prediction probability changing.
+10. Observe warning state changing.
+
+The replay must use real experimental shot data.
+
+The replay should pass data through the SAME preprocessing,
+feature-generation and inference pipeline used during evaluation.
+
+Do not create simulated signals just for replay.
+
+------------------------------------------------------------
+SHOT TIMELINE
+------------------------------------------------------------
+
+Show:
+
+- total shot duration
+- current replay time
+- prediction window
+- warning region
+- predicted disruption
+- actual disruption where ground truth exists
+
+The 40 ms requirement should be clearly represented when supported by
+the actual labels/timestamps.
+
+------------------------------------------------------------
+MODEL INFORMATION
+------------------------------------------------------------
+
+Display actual model metadata.
+
+For example:
+
+Model:
+Random Forest
+
+Training:
+J-TEXT + HL-2A
+
+Evaluation:
+C-Mod
+
+Feature count:
+actual value
+
+Feature window:
+actual configuration
+
+Threshold:
+actual persisted threshold
+
+Model version:
+actual artifact/version
+
+Training shots:
+actual number
+
+Do not use example values from the image.
+
+------------------------------------------------------------
+EVALUATION PANEL
+------------------------------------------------------------
+
+Where actual labels exist, display:
+
+F1 Score
+Precision
+Recall
+False Positive Rate
+ROC-AUC
+TPR at 40 ms
+FPR at 40 ms
+Accumulated Warning Time
+
+Also provide:
+
+ROC curve
+Confusion matrix
+Per-shot results
+
+Distinguish clearly between:
+
+sample-level metrics
+shot-level metrics
+event-level metrics
+
+If the required information is unavailable, show:
+
+"Not available from dataset"
+
+rather than generating a fake metric.
+
+============================================================
+C-MOD MUST REMAIN UNSEEN
+============================================================
+
+This is critical.
+
+C-Mod must not be used for:
+
+- training
+- preprocessing fitting
+- normalization fitting
+- feature selection
+- hyperparameter tuning
+- threshold selection
+- model selection
+
+Only use C-Mod for the final held-out evaluation/prediction.
+
+The frontend must reflect this.
+
+For example:
+
+Training:
+J-TEXT + HL-2A
+
+Evaluation:
+C-Mod (Unseen)
+
+This is consistent with the project requirements in
+CODEX_PROJECT_PLAN.md. 

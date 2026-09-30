@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fusion Observatory · Tokamak Digital Twin</title>
+  <meta name="description" content="Presentation-grade interactive tokamak live simulation dashboard.">
+  <link rel="stylesheet" href="/simulation.css">
+  <script type="module" src="/simulation.js"></script>
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="brand-symbol">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <ellipse cx="12" cy="12" rx="10" ry="4"/>
+          <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/>
+          <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">Fusion Observatory</span>
+        <span class="brand-subtitle">Tokamak Digital Twin</span>
+      </div>
+      <nav class="header-nav" aria-label="Mode selector">
+        <a href="/" class="nav-tab active">Live Simulation</a>
+        <a href="/replay" class="nav-tab">Shot Replay</a>
+      </nav>
+    </div>
+
+    <div class="header-right">
+      <div class="live-pill">
+        <span class="live-dot" id="live-indicator"></span>
+        <span id="connection">LIVE SIMULATION</span>
+      </div>
+      <span class="mode-tag">SIMULATION MODE</span>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Container -->
+  <main class="dashboard">
+
+    <!-- Upper Main Section (3 Columns: State, Centerpiece Tokamak, Controls) -->
+    <div class="main-stage">
+
+      <!-- LEFT: Machine State & Startup Sequence -->
+      <aside class="panel left-panel">
+        <div class="panel-section-title">MACHINE STATE</div>
+
+        <div class="state-card">
+          <div id="machine-stage" class="state-name">IDLE</div>
+          <div class="state-meta-row">
+            <span class="meta-label">Simulation Time</span>
+            <span id="sim-time" class="meta-val mono">0.00 s</span>
+          </div>
+          <div class="state-meta-row">
+            <span class="meta-label">Stability</span>
+            <span id="stability-value" class="meta-val mono">100%</span>
+          </div>
+          <div class="stability-line">
+            <div id="stability-fill" class="stability-fill" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <div class="panel-section-title sequence-title">STARTUP SEQUENCE</div>
+        <ol class="startup-stepper" id="startup-stepper">
+          <li class="step-item" data-step="1">
+            <span class="step-badge">1</span>
+            <span class="step-label">Vacuum</span>
+          </li>
+          <li class="step-item" data-step="2">
+            <span class="step-badge">2</span>
+            <span class="step-label">Fuel Injection</span>
+          </li>
+          <li class="step-item" data-step="3">
+            <span class="step-badge">3</span>
+            <span class="step-label">Plasma Formation</span>
+          </li>
+          <li class="step-item" data-step="4">
+            <span class="step-badge">4</span>
+            <span class="step-label">Heating</span>
+          </li>
+          <li class="step-item" data-step="5">
+            <span class="step-badge">5</span>
+            <span class="step-label">Magnetic Confinement</span>
+          </li>
+          <li class="step-item" data-step="6">
+            <span class="step-badge">6</span>
+            <span class="step-label">Fusion</span>
+          </li>
+          <li class="step-item" data-step="7">
+            <span class="step-badge">7</span>
+            <span class="step-label">Steady State</span>
+          </li>
+        </ol>
+      </aside>
+
+      <!-- CENTER: Large Animated Tokamak Visualization (Hero Element) -->
+      <section class="panel center-panel">
+        <div class="center-toolbar">
+          <span class="toolbar-title">Tokamak Vacuum Vessel</span>
+          <div class="center-toolbar-right">
+            <div class="segmented-control" role="tablist">
+              <button id="view-section" class="seg-btn active" role="tab" aria-selected="true">Cross-section</button>
+              <button id="view-toroidal" class="seg-btn" role="tab" aria-selected="false">3D View</button>
+            </div>
+
+            <div class="toggles-group">
+              <label class="toggle-control">
+                <input id="field-toggle" type="checkbox" checked>
+                <span>Field Lines</span>
+              </label>
+              <label class="toggle-control">
+                <input id="particles-toggle" type="checkbox" checked>
+                <span>Particles</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="tokamak-stage" id="tokamak-stage">
+          <!-- 3D WebGL Canvas Mount -->
+          <div id="tokamak-3d-mount" class="tokamak-3d-mount"></div>
+
+          <!-- Scientific Callouts Matching Reference 1 -->
+          <div class="callout-pointer callout-pf">
+            <span class="callout-dot dot-pf"></span>
+            <span class="callout-text">Poloidal Field (B<sub>θ</sub>)</span>
+            <svg class="callout-line" width="90" height="40" viewBox="0 0 90 40">
+              <path d="M0,8 L50,8 L82,38" fill="none" stroke="#3b82f6" stroke-width="1.2"/>
+              <circle cx="82" cy="38" r="2.5" fill="#3b82f6"/>
+            </svg>
+          </div>
+
+          <div class="callout-pointer callout-tf">
+            <span class="callout-dot dot-tf"></span>
+            <span class="callout-text">Toroidal Field (B<sub>φ</sub>)</span>
+            <svg class="callout-line" width="90" height="50" viewBox="0 0 90 50">
+              <path d="M90,8 L35,8 L8,46" fill="none" stroke="#f59e0b" stroke-width="1.2"/>
+              <circle cx="8" cy="46" r="2.5" fill="#f59e0b"/>
+            </svg>
+          </div>
+
+          <div class="callout-pointer callout-plasma">
+            <span class="callout-dot dot-plasma"></span>
+            <span class="callout-text">Plasma</span>
+            <svg class="callout-line" width="110" height="50" viewBox="0 0 110 50">
+              <path d="M0,42 L55,42 L104,12" fill="none" stroke="#ec4899" stroke-width="1.2"/>
+              <circle cx="104" cy="12" r="2.5" fill="#ec4899"/>
+            </svg>
+          </div>
+
+          <div class="callout-pointer callout-vessel">
+            <span class="callout-dot dot-vessel"></span>
+            <span class="callout-text">Vacuum Vessel</span>
+            <svg class="callout-line" width="70" height="30" viewBox="0 0 70 30">
+              <path d="M70,22 L24,22 L6,6" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
+              <circle cx="6" cy="6" r="2.5" fill="#cbd5e1"/>
+            </svg>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- RIGHT: Operator Controls -->
+      <aside class="panel right-panel">
+        <div class="panel-section-title">OPERATOR CONTROLS</div>
+
+        <div class="controls-list">
+          <!-- 1. Fuel Injection Rate -->
+          <div class="control-row">
+            <div class="control-header">
+              <span class="control-name">Fuel Injection Rate</span>
+              <span id="fuel-value" class="control-val mono">0.0 ×10²⁰/s</span>
+            </div>
+            <input id="ctrl-fuel" type="range" min="0" max="20" step="0.1" value="0">
+          </div>
+
+          <!-- 2. Heating Power -->
+          <div class="control-row">
+            <div class="control-header">
+              <span class="control-name">Heating Power</span>
+              <span id="heating-value" class="control-val mono">0.0 MW</span>
+            </div>
+            <input id="ctrl-heating" type="range" min="0" max="40" step="0.1" value="0">
+          </div>
+
+          <!-- 3. Toroidal Field (Bt) -->
+          <div class="control-row">
+            <div class="control-header">
+              <span class="control-name">Toroidal Field (Bₜ)</span>
+              <span id="bt-value" class="control-val mono">0.00 T</span>
+            </div>
+            <input id="ctrl-bt" type="range" min="0" max="6" step="0.05" value="0">
+          </div>
+
+          <!-- 4. Plasma Current (Ip) -->
+          <div class="control-row">
+            <div class="control-header">
+              <span class="control-name">Plasma Current (Iₚ)</span>
+              <span id="ip-value" class="control-val mono">0.00 MA</span>
+            </div>
+            <input id="ctrl-ip" type="range" min="0" max="2" step="0.01" value="0">
+          </div>
+
+          <!-- 5. Horizontal Position Delta R -->
+          <div class="control-row">
+            <div class="control-header">
+              <span class="control-name">Horizontal Position (ΔR)</span>
+              <span id="dh-value" class="control-val mono">0.000 m</span>
+            </div>
+            <input id="ctrl-dh" type="range" min="-0.10" max="0.10" step="0.001" value="0">
+          </div>
+
+          <!-- 6. Vertical Position Delta Z -->
+          <div class="control-row">
+            <div class="control-header">
+              <span class="control-name">Vertical Position (ΔZ)</span>
+              <span id="dv-value" class="control-val mono">0.000 m</span>
+            </div>
+            <input id="ctrl-dv" type="range" min="-0.10" max="0.10" step="0.001" value="0">
+          </div>
+        </div>
+
+        <!-- Master Simulation Controls at Bottom -->
+        <div class="controls-actions">
+          <button id="btn-start" class="btn btn-primary">Start Simulation</button>
+          <div class="btn-group-sub">
+            <button id="btn-pause" class="btn btn-secondary" disabled>Pause</button>
+            <button id="btn-stop" class="btn btn-secondary" disabled>Stop</button>
+            <button id="btn-reset" class="btn btn-secondary">Reset</button>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+
+    <!-- Lower Section (3 Sections: Key Parameters, Live Graph, Energy Flow) -->
+    <div class="lower-stage">
+
+      <!-- 1. KEY PLASMA PARAMETERS (2x4 Grid) -->
+      <section class="panel params-panel">
+        <div class="panel-section-title">KEY PLASMA PARAMETERS</div>
+        <div class="params-grid">
+          <div class="param-card">
+            <span class="param-label">Temperature</span>
+            <strong id="d-temp" class="param-val mono">0.0 keV</strong>
+          </div>
+          <div class="param-card">
+            <span class="param-label">Density</span>
+            <strong id="d-dens" class="param-val mono">0.0 × 10²⁰ m⁻³</strong>
+          </div>
+          <div class="param-card">
+            <span class="param-label">Plasma Current</span>
+            <strong id="d-ip" class="param-val mono">0.0 MA</strong>
+          </div>
+          <div class="param-card">
+            <span class="param-label">Toroidal Field</span>
+            <strong id="d-bt" class="param-val mono">0.0 T</strong>
+          </div>
+          <div class="param-card">
+            <span class="param-label">Poloidal Field</span>
+            <strong id="d-bp" class="param-val mono">0.0 T</strong>
+          </div>
+          <div class="param-card">
+            <span class="param-label">Fusion Power</span>
+            <strong id="d-pfus" class="param-val mono">0 MW</strong>
+          </div>
+          <div class="param-card">
+            <span class="param-label">Radiated Power</span>
+            <strong id="d-prad" class="param-val mono">0 MW</strong>
+          </div>
+          <div class="param-card">
+            <span class="param-label">Fusion Rate</span>
+            <strong id="d-rate" class="param-val mono">0.0 × 10¹⁷ /s</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. LIVE GRAPH (Single Graph with Small Selector) -->
+      <section class="panel graph-panel">
+        <div class="graph-header">
+          <div class="panel-section-title">LIVE PLASMA PARAMETERS</div>
+          <div class="graph-selector" role="tablist">
+            <button class="graph-tab active" data-trace="T" role="tab">Temperature</button>
+            <button class="graph-tab" data-trace="n" role="tab">Density</button>
+            <button class="graph-tab" data-trace="Ip" role="tab">Plasma Current</button>
+            <button class="graph-tab" data-trace="Pfus" role="tab">Fusion Power</button>
+          </div>
+        </div>
+        <div class="graph-canvas-wrap">
+          <div class="graph-legend-val mono" id="graph-current-val">0.00 keV</div>
+          <canvas id="graph-canvas" width="600" height="150"></canvas>
+        </div>
+      </section>
+
+      <!-- 3. ENERGY FLOW (Compact Flow Chart) -->
+      <section class="panel energy-panel">
+        <div class="panel-section-title">ENERGY FLOW</div>
+        <div class="energy-flow-chain">
+          <div class="energy-flow-step">
+            <span class="step-label">Heating</span>
+            <strong id="ef-heating" class="step-val mono">0.0 MW</strong>
+          </div>
+          <span class="flow-arrow">→</span>
+          <div class="energy-flow-step">
+            <span class="step-label">Plasma</span>
+            <strong id="ef-temperature" class="step-val mono">0.0 keV</strong>
+          </div>
+          <span class="flow-arrow">→</span>
+          <div class="energy-flow-step">
+            <span class="step-label">Fusion</span>
+            <strong id="ef-fusion" class="step-val mono">0.0 MW</strong>
+          </div>
+          <span class="flow-arrow">→</span>
+          <div class="energy-flow-step">
+            <span class="step-label">Losses</span>
+            <strong id="ef-losses" class="step-val mono">0.0 MW</strong>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Small Professional Scientific Disclaimer Footer -->
+    <footer class="app-footer">
+      <span>Reduced-order physics simulation · Not experimental data</span>
+    </footer>
+
+  </main>
+
+</body>
+</html>
