@@ -68,7 +68,7 @@ class SimulationController:
                 self._state.paused = False
 
     def stop_shot(self) -> None:
-        """Stop physics; keep state for inspection."""
+        """Stop physics; keep state and history for inspection."""
         self._stop_event.set()
         if self._thread is not None:
             self._thread.join(timeout=2.0)
@@ -76,25 +76,69 @@ class SimulationController:
         with self._lock:
             self._state.running = False
             self._state.paused = False
-            self._engine._derive(self._state)
+            self._state.fuel_rate = 0.0
+            self._state.heating_power = 0.0
+            self._state.toroidal_field_target = 0.0
+            self._state.plasma_current_target = 0.0
+            self._state.position_horizontal = 0.0
+            self._state.position_vertical = 0.0
+            if self._state.time > 0:
+                self._state.stage = MachineStage.STOPPED
+                self._state.preset = "STOPPED"
+                from .state import PRESET_DEFINITIONS
+                self._state.preset_description = PRESET_DEFINITIONS["STOPPED"]["description"]
 
     def reset(self) -> None:
         """Full reset to IDLE."""
         self.stop_shot()
         with self._lock:
             self._state = self._engine.reset()
+            self._state.preset = "IDLE"
+            self._state.preset_customized = False
+            from .state import PRESET_DEFINITIONS
+            self._state.preset_description = PRESET_DEFINITIONS["IDLE"]["description"]
             self._history.clear()
 
-    # ---------- controls ----------
+    # ---------- presets & controls ----------
+
+    def apply_preset(self, preset_name: str) -> dict[str, Any]:
+        """Apply a named operating-state preset and evolve physics."""
+        from .state import PRESET_DEFINITIONS
+        if preset_name not in PRESET_DEFINITIONS:
+            raise ValueError(f"Unknown preset '{preset_name}'")
+
+        info = PRESET_DEFINITIONS[preset_name]
+
+        if preset_name == "IDLE":
+            self.reset()
+            with self._lock:
+                return self._snapshot_unlocked()
+
+        if preset_name == "STOPPED":
+            self.stop_shot()
+            with self._lock:
+                return self._snapshot_unlocked()
+
+        with self._lock:
+            for k, v in info["controls"].items():
+                setattr(self._state, k, v)
+            self._state.preset = preset_name
+            self._state.preset_customized = False
+            self._state.preset_description = info["description"]
+
+        self.start_shot()
+        with self._lock:
+            return self._snapshot_unlocked()
 
     def set_controls(self, controls: dict[str, float]) -> dict[str, Any]:
-        """Apply user control changes.  Returns the clamped values."""
+        """Apply user control changes. Returns the clamped values."""
         with self._lock:
             for key, value in controls.items():
                 if not isinstance(value, (int, float)) or not _is_finite(value):
                     continue
                 if hasattr(self._state, key):
                     setattr(self._state, key, float(value))
+            self._state.preset_customized = True
             return self._snapshot_unlocked()
 
     # ---------- read ----------

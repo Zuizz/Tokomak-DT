@@ -51,7 +51,7 @@
         <div class="panel-section-title">MACHINE STATE</div>
 
         <div class="state-card">
-          <div id="machine-stage" class="state-name">IDLE</div>
+          <div id="machine-stage" class="state-name stage-idle">IDLE</div>
           <div class="state-meta-row">
             <span class="meta-label">Simulation Time</span>
             <span id="sim-time" class="meta-val mono">0.00 s</span>
@@ -62,6 +62,14 @@
           </div>
           <div class="stability-line">
             <div id="stability-fill" class="stability-fill" style="width: 100%;"></div>
+          </div>
+          <div class="state-meta-row" style="margin-top: 6px;">
+            <span class="meta-label">Confinement Quality</span>
+            <span id="confinement-value" class="meta-val mono">0%</span>
+          </div>
+          <div class="state-meta-row">
+            <span class="meta-label">Vacuum Quality</span>
+            <span id="vacuum-quality-value" class="meta-val mono">100%</span>
           </div>
         </div>
 
@@ -168,6 +176,28 @@
       <!-- RIGHT: Operator Controls -->
       <aside class="panel right-panel">
         <div class="panel-section-title">OPERATOR CONTROLS</div>
+
+        <div class="presets-section">
+          <div class="panel-section-title" style="margin-bottom: 6px;">STATE PRESETS</div>
+          <div class="preset-selector-grid" role="tablist">
+            <button class="preset-btn active" data-preset="IDLE">IDLE</button>
+            <button class="preset-btn" data-preset="VACUUM">VACUUM</button>
+            <button class="preset-btn" data-preset="FUEL_INJECTION">FUEL</button>
+            <button class="preset-btn" data-preset="PLASMA_FORMATION">FORMATION</button>
+            <button class="preset-btn" data-preset="HEATING">HEATING</button>
+            <button class="preset-btn" data-preset="CONFINED_PLASMA">CONFINED</button>
+            <button class="preset-btn" data-preset="FUSION">FUSION</button>
+            <button class="preset-btn" data-preset="UNSTABLE">UNSTABLE</button>
+            <button class="preset-btn" data-preset="STOPPED">STOPPED</button>
+          </div>
+          <div class="preset-info-box">
+            <div class="preset-badge-row">
+              <span id="preset-badge" class="preset-badge stage-idle">IDLE</span>
+              <span id="customized-indicator" class="customized-tag" hidden>CUSTOMIZED</span>
+            </div>
+            <p id="preset-desc" class="preset-description">Initial, unenergized reactor condition.</p>
+          </div>
+        </div>
 
         <div class="controls-list">
           <!-- 1. Fuel Injection Rate -->

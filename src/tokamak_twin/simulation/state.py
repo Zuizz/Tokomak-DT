@@ -72,6 +72,15 @@ class SimulationState:
     beta: float = 0.0                    # plasma‑β, dimensionless
     safety_factor_q: float = float('inf')  # edge safety factor q95
 
+    # --- Neutral fuel / Vacuum quality ---
+    neutral_density: float = 0.0          # m⁻³ (×1e20) neutral D-T gas before breakdown
+    vacuum_quality: float = 1.0           # dimensionless 0-1 (1 = ultra-high vacuum)
+
+    # --- Preset metadata ---
+    preset: str = "IDLE"                  # Name of active preset
+    preset_customized: bool = False       # True if sliders adjusted away from preset
+    preset_description: str = "Initial unenergized reactor condition."
+
     # --- Running flag ---
     running: bool = False
     paused: bool = False
@@ -94,3 +103,106 @@ class SimulationState:
                 # q can legitimately be inf at zero current
                 if math.isinf(v) and k != 'safety_factor_q':
                     raise ValueError(f"Infinity in simulation state field '{k}'")
+
+
+PRESET_DEFINITIONS: dict[str, dict[str, Any]] = {
+    "IDLE": {
+        "description": "Initial, unenergized reactor condition.",
+        "controls": {
+            "fuel_rate": 0.0,
+            "heating_power": 0.0,
+            "toroidal_field_target": 0.0,
+            "plasma_current_target": 0.0,
+            "position_horizontal": 0.0,
+            "position_vertical": 0.0,
+        },
+    },
+    "VACUUM": {
+        "description": "Evacuated vessel with energized toroidal magnetic field coils prior to fuel injection.",
+        "controls": {
+            "fuel_rate": 0.0,
+            "heating_power": 0.0,
+            "toroidal_field_target": 3.0,
+            "plasma_current_target": 0.0,
+            "position_horizontal": 0.0,
+            "position_vertical": 0.0,
+        },
+    },
+    "FUEL_INJECTION": {
+        "description": "Deuterium-tritium fuel gas injection prior to plasma breakdown.",
+        "controls": {
+            "fuel_rate": 5.0,
+            "heating_power": 0.0,
+            "toroidal_field_target": 3.0,
+            "plasma_current_target": 0.0,
+            "position_horizontal": 0.0,
+            "position_vertical": 0.0,
+        },
+    },
+    "PLASMA_FORMATION": {
+        "description": "Ohmic breakdown and plasma current ramp-up with initial ionization.",
+        "controls": {
+            "fuel_rate": 5.0,
+            "heating_power": 0.0,
+            "toroidal_field_target": 3.0,
+            "plasma_current_target": 0.5e6,
+            "position_horizontal": 0.0,
+            "position_vertical": 0.0,
+        },
+    },
+    "HEATING": {
+        "description": "Auxiliary heating active, driving plasma temperature rise (0.1–1.0 keV regime).",
+        "controls": {
+            "fuel_rate": 5.0,
+            "heating_power": 10.0e6,
+            "toroidal_field_target": 3.0,
+            "plasma_current_target": 1.0e6,
+            "position_horizontal": 0.0,
+            "position_vertical": 0.0,
+        },
+    },
+    "CONFINED_PLASMA": {
+        "description": "Controlled, magnetically confined plasma at steady operating parameters.",
+        "controls": {
+            "fuel_rate": 5.0,
+            "heating_power": 15.0e6,
+            "toroidal_field_target": 3.0,
+            "plasma_current_target": 1.0e6,
+            "position_horizontal": 0.0,
+            "position_vertical": 0.0,
+        },
+    },
+    "FUSION": {
+        "description": "Illustrative high-temperature D-T fusion regime (P_fusion > 1 kW, T_e >= 4.0 keV).",
+        "controls": {
+            "fuel_rate": 6.0,
+            "heating_power": 30.0e6,
+            "toroidal_field_target": 4.0,
+            "plasma_current_target": 1.5e6,
+            "position_horizontal": 0.0,
+            "position_vertical": 0.0,
+        },
+    },
+    "UNSTABLE": {
+        "description": "Deteriorating plasma stability caused by position disturbance and low safety factor (stability < 30%).",
+        "controls": {
+            "fuel_rate": 6.0,
+            "heating_power": 30.0e6,
+            "toroidal_field_target": 1.5,
+            "plasma_current_target": 1.5e6,
+            "position_horizontal": 0.09,
+            "position_vertical": 0.08,
+        },
+    },
+    "STOPPED": {
+        "description": "Operator shutdown or completed simulated disruption.",
+        "controls": {
+            "fuel_rate": 0.0,
+            "heating_power": 0.0,
+            "toroidal_field_target": 0.0,
+            "plasma_current_target": 0.0,
+            "position_horizontal": 0.0,
+            "position_vertical": 0.0,
+        },
+    },
+}

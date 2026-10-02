@@ -738,7 +738,13 @@ export class Tokamak3D {
     if (!s) return;
     this.simState = s;
 
-    const hasPlasma = (s.density > 0.005 || s.temperature > 0.01) && s.running;
+    // Coil energization feedback for VACUUM state
+    if (this.matTFCoil) {
+      const tfEnergized = s.toroidal_field > 0.1;
+      this.matTFCoil.emissiveIntensity = tfEnergized ? 0.35 : 0.10;
+    }
+
+    const hasPlasma = (s.density > 0.005 || s.temperature > 0.01 || s.plasma_current > 10e3) && s.running;
     this.setPlasmaVisibility(hasPlasma);
 
     if (hasPlasma) {

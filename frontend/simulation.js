@@ -310,15 +310,55 @@ function updateChartHistory(s, snap) {
   }
 }
 
+// Bind preset buttons
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const presetName = btn.getAttribute('data-preset');
+    if (!presetName) return;
+    const snap = await post('/api/sim/preset', {preset: presetName});
+    running = snap.state.running;
+    updateButtons();
+    render(snap);
+    if (running) startPolling();
+  });
+});
+
+// Sync sliders to simulation state targets
+function syncSlidersToState(s) {
+  if (!s) return;
+  const setVal = (id, val, digits, unit) => {
+    const el = $(id);
+    const cfg = CONTROL_MAP[id];
+    if (el && cfg) {
+      el.value = val;
+      const displayEl = $(cfg.display);
+      if (displayEl) displayEl.textContent = Number(val).toFixed(digits) + ' ' + unit;
+    }
+  };
+  setVal('ctrl-fuel', s.fuel_rate, 1, '×10²⁰/s');
+  setVal('ctrl-heating', s.heating_power / 1e6, 1, 'MW');
+  setVal('ctrl-bt', s.toroidal_field_target, 2, 'T');
+  setVal('ctrl-ip', s.plasma_current_target / 1e6, 2, 'MA');
+  setVal('ctrl-dh', s.position_horizontal, 3, 'm');
+  setVal('ctrl-dv', s.position_vertical, 3, 'm');
+}
+
 // ---- Main Render Function ----
 function render(snap) {
   if (!snap || !snap.state) return;
   const s = snap.state;
   lastState = s;
 
-  // 1. Left Panel: Machine State
+  // 1. Left Panel: Machine State & Stage Colors
   const stageName = s.stage || 'IDLE';
-  $('machine-stage').textContent = stageName.replace(/_/g, ' ');
+  const stageClass = 'stage-' + stageName.toLowerCase();
+  
+  const stageEl = $('machine-stage');
+  if (stageEl) {
+    stageEl.textContent = stageName.replace(/_/g, ' ');
+    stageEl.className = 'state-name ' + stageClass;
+  }
+
   $('sim-time').textContent = fmt(s.time, 2) + ' s';
 
   const stab = s.stability ?? 1;
@@ -329,6 +369,41 @@ function render(snap) {
   if (stabFill) {
     stabFill.style.width = stabPct + '%';
     stabFill.className = 'stability-fill' + (stab < 0.3 ? ' danger' : stab < 0.6 ? ' warning' : '');
+  }
+
+  // Confinement & Vacuum Quality Readouts
+  const confEl = $('confinement-value');
+  if (confEl) confEl.textContent = Math.round((s.confinement_quality || 0) * 100) + '%';
+  const vacEl = $('vacuum-quality-value');
+  if (vacEl) vacEl.textContent = Math.round((s.vacuum_quality ?? 1) * 100) + '%';
+
+  // Preset Info & Badges
+  const activePreset = s.preset || 'IDLE';
+  const presetBadge = $('preset-badge');
+  if (presetBadge) {
+    presetBadge.textContent = activePreset.replace(/_/g, ' ');
+    presetBadge.className = 'preset-badge ' + 'stage-' + activePreset.toLowerCase();
+  }
+
+  const customTag = $('customized-indicator');
+  if (customTag) {
+    customTag.hidden = !s.preset_customized;
+  }
+
+  const presetDesc = $('preset-desc');
+  if (presetDesc && s.preset_description) {
+    presetDesc.textContent = s.preset_description;
+  }
+
+  // Highlight active preset button
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    const isCurrent = btn.getAttribute('data-preset') === activePreset;
+    btn.classList.toggle('active', isCurrent);
+  });
+
+  // Sync sliders to state targets if preset changed or not manually dragging
+  if (!document.activeElement || !document.activeElement.id.startsWith('ctrl-')) {
+    syncSlidersToState(s);
   }
 
   // 2. 7-Step Startup Sequence

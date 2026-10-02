@@ -82,9 +82,10 @@ class TestTokamakEngine(unittest.TestCase):
         s.running = True
         s.fuel_rate = 10.0
         s.toroidal_field_target = 3.0
+        s.plasma_current_target = 0.5e6
         for _ in range(100):
             self.engine.step(s)
-        self.assertGreater(s.density, 0.0)
+        self.assertGreater(s.density + s.neutral_density, 0.0)
 
     def test_heating_increases_temperature(self):
         s = self.engine.reset()
@@ -286,6 +287,60 @@ class TestStageDerivation(unittest.TestCase):
         s.running = False
         e._derive(s)
         self.assertEqual(s.stage, MachineStage.STOPPED)
+
+
+class TestPresets(unittest.TestCase):
+    """Preset application, state derivation, and customization tracking."""
+
+    def test_all_nine_presets_exist_and_apply(self):
+        ctrl = SimulationController()
+        presets = [
+            "IDLE", "VACUUM", "FUEL_INJECTION", "PLASMA_FORMATION",
+            "HEATING", "CONFINED_PLASMA", "FUSION", "UNSTABLE", "STOPPED"
+        ]
+        for name in presets:
+            snap = ctrl.apply_preset(name)
+            s = snap['state']
+            self.assertEqual(s['preset'], name)
+            self.assertFalse(s['preset_customized'])
+            self.assertIsNotNone(s['preset_description'])
+            self.assertIn(s['stage'], [
+                "IDLE", "VACUUM", "FUEL_INJECTION", "PLASMA_FORMATION",
+                "HEATING", "CONFINED_PLASMA", "FUSION", "UNSTABLE", "STOPPED"
+            ])
+            ctrl.stop_shot()
+
+    def test_preset_customization_tracking(self):
+        ctrl = SimulationController()
+        ctrl.apply_preset("CONFINED_PLASMA")
+        snap = ctrl.set_controls({"position_horizontal": 0.05})
+        self.assertTrue(snap['state']['preset_customized'])
+
+    def test_unstable_preset_has_low_stability(self):
+        ctrl = SimulationController()
+        snap = ctrl.apply_preset("UNSTABLE")
+        self.assertLess(snap['state']['stability'], 0.5)
+        self.assertEqual(snap['state']['stage'], "UNSTABLE")
+
+    def test_stopped_preset_preserves_history(self):
+        ctrl = SimulationController()
+        ctrl.apply_preset("HEATING")
+        import time; time.sleep(0.05)
+        snap1 = ctrl.snapshot()
+        self.assertGreater(len(snap1['history']), 0)
+        snap2 = ctrl.apply_preset("STOPPED")
+        self.assertEqual(snap2['state']['stage'], "STOPPED")
+        self.assertGreater(len(snap2['history']), 0)
+
+    def test_reset_restores_idle(self):
+        ctrl = SimulationController()
+        ctrl.apply_preset("HEATING")
+        ctrl.reset()
+        snap = ctrl.snapshot()
+        self.assertEqual(snap['state']['stage'], "IDLE")
+        self.assertEqual(snap['state']['preset'], "IDLE")
+        self.assertFalse(snap['state']['preset_customized'])
+        self.assertEqual(len(snap['history']), 0)
 
 
 if __name__ == '__main__':

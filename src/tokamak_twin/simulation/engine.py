@@ -159,10 +159,23 @@ class TokamakEngine:
         # ---- particle confinement ----
         tau_particle = L.tau_particle_base * max(s.confinement_quality, 0.01)
 
-        # ---- density evolution  dN/dt = fuel − losses ----
+        # ---- neutral fuel vs ionized plasma density evolution ----
+        if s.plasma_current < 10e3:
+            # Pre-breakdown: fuel injection builds neutral gas density
+            s.neutral_density += (s.fuel_rate - s.neutral_density * 0.5) * dt
+            s.neutral_density = self._clamp(s.neutral_density, 0.0, L.max_density)
+            ionization_rate = 0.0
+        else:
+            # Post-breakdown: ionise neutral gas into electron density
+            ionization_rate = min(s.neutral_density, s.plasma_current / 1e5 * dt * 5.0)
+            s.neutral_density = max(0.0, s.neutral_density - ionization_rate)
+
         particle_loss = self._safe_div(s.density, tau_particle)
-        s.density += (s.fuel_rate - particle_loss) * dt
+        s.density += (ionization_rate + (s.fuel_rate if s.plasma_current >= 10e3 else 0.0) - particle_loss) * dt
         s.density = self._clamp(s.density, 0.0, L.max_density)
+
+        # Vacuum quality indicator
+        s.vacuum_quality = 1.0 - self._clamp((s.density + s.neutral_density) / L.max_density, 0.0, 1.0)
 
         # ---- power terms ----
         # Fusion power
@@ -268,26 +281,27 @@ class TokamakEngine:
         if s.paused:
             return  # keep current stage
 
+        # Priority 1: Deteriorating stability triggers UNSTABLE
+        if s.stability < 0.3:
+            s.stage = MachineStage.UNSTABLE
+            return
+
         # Stage ladder based on continuous quantities
-        if s.density < 0.01 and s.temperature < 0.01 and s.plasma_current < 1e3:
+        if s.plasma_current < 10e3 and s.density < 0.05:
             if s.fuel_rate > 0:
                 s.stage = MachineStage.FUEL_INJECTION
-            else:
+            elif s.toroidal_field > 0.1:
                 s.stage = MachineStage.VACUUM
+            else:
+                s.stage = MachineStage.IDLE if s.time == 0 else MachineStage.VACUUM
         elif s.temperature < 0.1:
             s.stage = MachineStage.PLASMA_FORMATION
-        elif s.heating_power > 0 and s.temperature < 1.0:
+        elif s.fusion_power >= 1e3 and s.temperature >= 4.0:
+            s.stage = MachineStage.FUSION
+        elif s.confinement_quality >= 0.2 and s.temperature >= 0.1:
+            s.stage = MachineStage.CONFINED_PLASMA
+        elif s.heating_power > 0 or (0.1 <= s.temperature < 1.0):
             s.stage = MachineStage.HEATING
-        elif s.fusion_power > 1e3:  # > 1 kW fusion power
-            if s.stability < 0.3:
-                s.stage = MachineStage.UNSTABLE
-            else:
-                s.stage = MachineStage.FUSION
-        elif s.confinement_quality > 0.2 and s.temperature >= 0.1:
-            if s.stability < 0.3:
-                s.stage = MachineStage.UNSTABLE
-            else:
-                s.stage = MachineStage.CONFINED_PLASMA
         else:
             s.stage = MachineStage.PLASMA_FORMATION
 

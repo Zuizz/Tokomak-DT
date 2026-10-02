@@ -569,6 +569,106 @@ body {
   justify-content: space-between;
 }
 
+/* Presets Section */
+.presets-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.preset-selector-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.preset-btn {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 5px 6px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.preset-btn:hover {
+  background: var(--bg-muted);
+  border-color: #cbd5e1;
+  color: var(--text-primary);
+}
+
+.preset-btn.active {
+  background: var(--primary-subtle);
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+}
+
+.preset-info-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.preset-badge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.preset-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  text-transform: uppercase;
+}
+
+.customized-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #d97706;
+  background: #fef3c7;
+  border: 1px solid #fde68a;
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+.preset-description {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+/* State Colors (Requirement 6) */
+.stage-idle { background: #f3f4f6; color: #6b7280; border: 1px solid #e5e7eb; }
+.stage-vacuum { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
+.stage-fuel_injection { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+.stage-plasma_formation { background: #ecfeff; color: #0891b2; border: 1px solid #a5f3fc; }
+.stage-heating { background: #fff7ed; color: #ea580c; border: 1px solid #ffedd5; }
+.stage-confined_plasma { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+.stage-fusion { background: #fffbeb; color: #d97706; border: 1px solid #fef3c7; }
+.stage-unstable { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+.stage-stopped { background: #f8fafc; color: #4b5563; border: 1px solid #e2e8f0; }
+
 .controls-list {
   display: flex;
   flex-direction: column;

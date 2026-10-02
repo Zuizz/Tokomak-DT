@@ -82,7 +82,7 @@ class Application:
         allowed.update({'/api/sim/state': set(), '/api/sim/start': set(),
                         '/api/sim/pause': set(), '/api/sim/resume': set(),
                         '/api/sim/stop': set(), '/api/sim/reset': set(),
-                        '/api/sim/controls': set()})
+                        '/api/sim/controls': set(), '/api/sim/preset': set()})
         if url.path not in allowed: return 404, unavailable('Endpoint not found')
         if set(params) - allowed[url.path]: raise DataValidationError('Unsupported query parameters')
         # ---- Simulation endpoints ----
@@ -235,6 +235,16 @@ def make_server(app: Application, port: int | None = None) -> ThreadingHTTPServe
                     if not isinstance(controls, dict):
                         raise DataValidationError('Controls must be a JSON object')
                     result = app.sim.set_controls(controls)
+                    self.send_body(200, json.dumps(result, allow_nan=False).encode('utf-8'), 'application/json')
+                elif path == '/api/sim/preset':
+                    length = int(self.headers.get('Content-Length', 0))
+                    if length > 65536:
+                        raise DataValidationError('Request body too large')
+                    body = self.rfile.read(length)
+                    payload = json.loads(body)
+                    if not isinstance(payload, dict) or 'preset' not in payload:
+                        raise DataValidationError('Preset request must be a JSON object with preset field')
+                    result = app.sim.apply_preset(str(payload['preset']))
                     self.send_body(200, json.dumps(result, allow_nan=False).encode('utf-8'), 'application/json')
                 elif path in ('/api/sim/start', '/api/sim/pause', '/api/sim/resume',
                               '/api/sim/stop', '/api/sim/reset'):
