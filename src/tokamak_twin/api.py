@@ -103,8 +103,8 @@ class Application:
         if url.path == '/api/sim/reset':
             self.sim.reset()
             return 200, self.sim.snapshot()
-        if url.path == '/api/sim/controls':
-            # Controls come via POST body; GET returns current state
+        if url.path in ('/api/sim/controls', '/api/sim/preset'):
+            # Controls and presets come via POST body; GET returns current state
             return 200, self.sim.snapshot()
 
         # ---- Existing endpoints ----
@@ -258,6 +258,8 @@ def make_server(app: Application, port: int | None = None) -> ThreadingHTTPServe
                 import logging
                 logging.exception('Simulation POST failed')
                 self.send_body(500, json.dumps(unavailable('Backend error')).encode(), 'application/json')
+
+    ThreadingHTTPServer.allow_reuse_address = True
     server = ThreadingHTTPServer((app.settings['host'], app.settings['port'] if port is None else port), Handler)
     server.daemon_threads = True
     return server

@@ -276,22 +276,22 @@ function stopPolling() {
 
 // ---- Chart History Ingestion ----
 function updateChartHistory(s, snap) {
-  // If simulationHistory is empty and backend supplied initial history points, ingest them
-  if (simulationHistory.length === 0 && snap.history && snap.history.length > 0) {
-    for (const h of snap.history) {
-      simulationHistory.push({
-        time: Number(h.t) || 0,
-        temperature: Number(h.T) || 0,
-        density: Number(h.n) || 0,
-        plasmaCurrent: (Number(h.Ip) || 0) / 1e6, // MA
-        fusionPower: (Number(h.Pfus) || 0) / 1e6,  // MW
-      });
-    }
+  const lastSampleTime = (simulationHistory.length > 0) ? simulationHistory[simulationHistory.length - 1].time : -1;
+
+  // Ingest snap history if local history is empty or if simulation time jumped backwards (preset change)
+  if (snap.history && snap.history.length > 0 && (simulationHistory.length === 0 || s.time < lastSampleTime)) {
+    simulationHistory = snap.history.map(h => ({
+      time: Number(h.t) || 0,
+      temperature: Number(h.T) || 0,
+      density: Number(h.n) || 0,
+      plasmaCurrent: (Number(h.Ip) || 0) / 1e6, // MA
+      fusionPower: (Number(h.Pfus) || 0) / 1e6,  // MW
+    }));
+    return;
   }
 
   // When simulation is running and not paused, create a historical sample for this simulation tick
   if (s.running && !s.paused) {
-    const lastSampleTime = (simulationHistory.length > 0) ? simulationHistory[simulationHistory.length - 1].time : -1;
     if (s.time > lastSampleTime + 0.002) {
       simulationHistory.push({
         time: Number(s.time) || 0,
@@ -316,6 +316,15 @@ document.querySelectorAll('.preset-btn').forEach(btn => {
     const presetName = btn.getAttribute('data-preset');
     if (!presetName) return;
     const snap = await post('/api/sim/preset', {preset: presetName});
+    if (snap.history) {
+      simulationHistory = snap.history.map(h => ({
+        time: Number(h.t) || 0,
+        temperature: Number(h.T) || 0,
+        density: Number(h.n) || 0,
+        plasmaCurrent: (Number(h.Ip) || 0) / 1e6,
+        fusionPower: (Number(h.Pfus) || 0) / 1e6,
+      }));
+    }
     running = snap.state.running;
     updateButtons();
     render(snap);
