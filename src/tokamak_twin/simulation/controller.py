@@ -82,17 +82,17 @@ class SimulationController:
             self._state.plasma_current_target = 0.0
             self._state.position_horizontal = 0.0
             self._state.position_vertical = 0.0
-            if self._state.time > 0:
-                self._state.stage = MachineStage.STOPPED
-                self._state.preset = "STOPPED"
-                from .state import PRESET_DEFINITIONS
-                self._state.preset_description = PRESET_DEFINITIONS["STOPPED"]["description"]
+            self._state.stage = MachineStage.STOPPED
+            self._state.preset = "STOPPED"
+            from .state import PRESET_DEFINITIONS
+            self._state.preset_description = PRESET_DEFINITIONS["STOPPED"]["description"]
 
     def reset(self) -> None:
         """Full reset to IDLE."""
         self.stop_shot()
         with self._lock:
             self._state = self._engine.reset()
+            self._state.stage = MachineStage.IDLE
             self._state.preset = "IDLE"
             self._state.preset_customized = False
             from .state import PRESET_DEFINITIONS
@@ -122,9 +122,27 @@ class SimulationController:
         with self._lock:
             for k, v in info["controls"].items():
                 setattr(self._state, k, v)
+            if "state_init" in info:
+                for k, v in info["state_init"].items():
+                    setattr(self._state, k, v)
             self._state.preset = preset_name
             self._state.preset_customized = False
             self._state.preset_description = info["description"]
+
+            # Re-derive derived fields on state to ensure immediate consistency
+            self._engine._derive(self._state)
+
+            # Insert initial history point matching preset starting state
+            self._history.append(HistoryPoint(
+                time=self._state.time,
+                temperature=self._state.temperature,
+                density=self._state.density,
+                plasma_current=self._state.plasma_current,
+                fusion_power=self._state.fusion_power,
+                stability=self._state.stability,
+                toroidal_field=self._state.toroidal_field,
+                radiated_power=self._state.radiated_power,
+            ))
 
         self.start_shot()
         with self._lock:

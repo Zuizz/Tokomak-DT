@@ -298,7 +298,7 @@ class TokamakEngine:
             s.stage = MachineStage.PLASMA_FORMATION
         elif s.fusion_power >= 1e3 and s.temperature >= 4.0:
             s.stage = MachineStage.FUSION
-        elif s.confinement_quality >= 0.2 and s.temperature >= 0.1:
+        elif s.temperature >= 1.0 and s.confinement_quality >= 0.2:
             s.stage = MachineStage.CONFINED_PLASMA
         elif s.heating_power > 0 or (0.1 <= s.temperature < 1.0):
             s.stage = MachineStage.HEATING

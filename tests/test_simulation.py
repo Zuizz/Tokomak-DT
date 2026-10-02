@@ -343,5 +343,86 @@ class TestPresets(unittest.TestCase):
         self.assertEqual(len(snap['history']), 0)
 
 
+    def test_individual_preset_initialization(self):
+        ctrl = SimulationController()
+        
+        # 1. IDLE
+        snap = ctrl.apply_preset("IDLE")
+        self.assertEqual(snap['state']['stage'], "IDLE")
+        self.assertFalse(snap['state']['running'])
+
+        # 2. VACUUM
+        snap = ctrl.apply_preset("VACUUM")
+        self.assertEqual(snap['state']['stage'], "VACUUM")
+        self.assertEqual(snap['state']['toroidal_field'], 3.0)
+
+        # 3. FUEL_INJECTION
+        snap = ctrl.apply_preset("FUEL_INJECTION")
+        self.assertEqual(snap['state']['stage'], "FUEL_INJECTION")
+        self.assertGreater(snap['state']['neutral_density'], 0)
+
+        # 4. PLASMA_FORMATION
+        snap = ctrl.apply_preset("PLASMA_FORMATION")
+        self.assertEqual(snap['state']['stage'], "PLASMA_FORMATION")
+        self.assertEqual(snap['state']['plasma_current'], 0.5e6)
+
+        # 5. HEATING
+        snap = ctrl.apply_preset("HEATING")
+        self.assertEqual(snap['state']['stage'], "HEATING")
+        self.assertEqual(snap['state']['heating_power'], 10e6)
+
+        # 6. CONFINED_PLASMA
+        snap = ctrl.apply_preset("CONFINED_PLASMA")
+        self.assertEqual(snap['state']['stage'], "CONFINED_PLASMA")
+        self.assertEqual(snap['state']['temperature'], 2.0)
+
+        # 7. FUSION
+        snap = ctrl.apply_preset("FUSION")
+        self.assertEqual(snap['state']['stage'], "FUSION")
+        self.assertGreaterEqual(snap['state']['temperature'], 4.0)
+        self.assertGreater(snap['state']['fusion_power'], 1000.0)
+
+        # 8. UNSTABLE
+        snap = ctrl.apply_preset("UNSTABLE")
+        self.assertEqual(snap['state']['stage'], "UNSTABLE")
+        self.assertLess(snap['state']['stability'], 0.30)
+
+        # 9. STOPPED
+        snap = ctrl.apply_preset("STOPPED")
+        self.assertEqual(snap['state']['stage'], "STOPPED")
+        self.assertFalse(snap['state']['running'])
+
+        ctrl.stop_shot()
+
+    def test_direct_preset_transitions(self):
+        ctrl = SimulationController()
+        # Direct transition sequence: FUSION -> UNSTABLE -> IDLE -> STOPPED
+        snap_f = ctrl.apply_preset("FUSION")
+        self.assertEqual(snap_f['state']['stage'], "FUSION")
+
+        snap_u = ctrl.apply_preset("UNSTABLE")
+        self.assertEqual(snap_u['state']['stage'], "UNSTABLE")
+
+        snap_i = ctrl.apply_preset("IDLE")
+        self.assertEqual(snap_i['state']['stage'], "IDLE")
+        self.assertFalse(snap_i['state']['running'])
+
+        snap_s = ctrl.apply_preset("STOPPED")
+        self.assertEqual(snap_s['state']['stage'], "STOPPED")
+        self.assertFalse(snap_s['state']['running'])
+
+        ctrl.stop_shot()
+
+    def test_subsequent_ticks_preserve_preset_stage(self):
+        ctrl = SimulationController()
+        snap = ctrl.apply_preset("FUSION")
+        self.assertEqual(snap['state']['stage'], "FUSION")
+        # Step physics manually a few ticks
+        for _ in range(5):
+            ctrl._engine.step(ctrl._state)
+        self.assertEqual(ctrl._state.stage, MachineStage.FUSION)
+        ctrl.stop_shot()
+
+
 if __name__ == '__main__':
     unittest.main()
