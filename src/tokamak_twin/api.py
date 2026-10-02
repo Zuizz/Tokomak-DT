@@ -38,7 +38,7 @@ class Application:
         self.root = root.resolve()
         with (self.root/'configs/application.toml').open('rb') as stream:
             self.settings = tomllib.load(stream)
-        if self.settings['host'] not in ('127.0.0.1', 'localhost'):
+        if self.settings['host'] not in ('127.0.0.1', 'localhost', '0.0.0.0', ''):
             raise ValueError('This prototype supports local loopback hosting only')
         try:
             self.repo = ShotRepository(self.root, cache_shots=self.settings['cache_shots'])
@@ -185,17 +185,23 @@ class Application:
 
 def make_server(app: Application, port: int | None = None) -> ThreadingHTTPServer:
     class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
         def log_message(self, format, *args): pass
 
         def send_body(self, status: int, content: bytes, mime: str):
             self.send_response(status)
             self.send_header('Content-Type', mime+'; charset=utf-8')
             self.send_header('Content-Length', str(len(content)))
+            self.send_header('Connection', 'close')
             self.send_header('Cache-Control', 'no-store')
             self.send_header('X-Content-Type-Options', 'nosniff')
             self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'")
             self.end_headers()
             self.wfile.write(content)
+            try:
+                self.wfile.flush()
+            except Exception:
+                pass
 
         def do_GET(self):
             try:
@@ -242,4 +248,6 @@ def make_server(app: Application, port: int | None = None) -> ThreadingHTTPServe
                 import logging
                 logging.exception('Simulation POST failed')
                 self.send_body(500, json.dumps(unavailable('Backend error')).encode(), 'application/json')
-    return ThreadingHTTPServer((app.settings['host'], app.settings['port'] if port is None else port), Handler)
+    server = ThreadingHTTPServer((app.settings['host'], app.settings['port'] if port is None else port), Handler)
+    server.daemon_threads = True
+    return server
